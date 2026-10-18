@@ -655,6 +655,15 @@ home:
           platform: Web
           tags: [益智, 3D, 本地]
 
+        # 抓娃娃机 · 点格成灯：娃娃机里全是点格成灯的正六面体，每个谜题都不同
+        - title: 抓娃娃机 · 点格成灯
+          desc: 模拟现实娃娃机，抓取正六面体公仔；抓到哪个就玩哪个 —— 12 个公仔各带一套不同的 GF(2) 谜题，抓到手才算你的。
+          link: /games/claw-machine/
+          status: playable
+          status_text: 本地可玩
+          platform: Web
+          tags: [休闲, 益智, 3D, 本地]
+
     # 友情链接模块（type=links，2 列）
     - type: links
       title: 友情链接

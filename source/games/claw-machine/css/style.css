@@ -1,0 +1,141 @@
+/* ============================================================
+   抓娃娃机 · 点格成灯
+   配色沿用点格成灯的赛博霓虹；机台阶段多一层金属/玻璃质感。
+   ============================================================ */
+:root{
+  --bg:#080A1A; --panel:#131935; --line:#28325C;
+  --ink:#E8F2FF; --inkDim:#93A6C8; --inkFaint:#5A6A92;
+  --gold:#3FE8FF; --red:#FF3D8B; --green:#2BE8A8; --blue:#5B7CFF;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  background:var(--bg); color:var(--ink);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex; flex-direction:column;
+  user-select:none; -webkit-user-select:none; touch-action:none;
+}
+
+/* ---------- HUD 条 ---------- */
+.bar{display:flex;gap:1px;background:var(--line);border-bottom:1px solid var(--line);flex:none}
+.bar.off,.tools.off{display:none}
+.bar .cell{flex:1;background:var(--panel);padding:7px 4px;text-align:center;min-width:0}
+/* 右上角固定着「返回博客」，最后一格要让开它，否则文字被压住 */
+.bar .cell:last-child{padding-right:104px}
+.bar .cell.wide{flex:1.7}
+.bar b{
+  display:block;font-size:17px;font-weight:600;line-height:1.25;
+  text-shadow:0 0 12px rgba(63,232,255,.30);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.bar span{display:block;font-size:10px;color:var(--inkFaint)}
+.bar .coin b{color:#FFD34E;text-shadow:0 0 14px rgba(255,211,78,.5)}
+
+/* 收藏条：每个公仔一枚色卡，抓到但没点亮的画暗 */
+#chips{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-bottom:2px;max-height:36px;overflow:auto}
+.chip{display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.42;cursor:default}
+.chip.ok{opacity:1}
+.chip span{display:flex;gap:1px}
+.chip b{display:block;width:7px;height:11px;border-radius:1px;box-shadow:none}
+.chip em{font-style:normal;font-size:7px;color:#FFD34E;line-height:1}
+
+/* 面标记条：6 个面 */
+#pFaces{display:flex;gap:3px;justify-content:center;margin-bottom:2px}
+#pFaces i{
+  width:14px;height:14px;border-radius:2px;border:1px solid #0009;
+  position:relative;font-style:normal;
+}
+#pFaces i.done::after{
+  content:'';position:absolute;inset:0;border-radius:2px;
+  background:#fff;mix-blend-mode:overlay;opacity:.55;
+}
+
+/* ---------- 画布 ---------- */
+#stage{flex:1 1 auto;position:relative;min-height:0}
+#cv{display:block;width:100%;height:100%}
+#tip{
+  position:absolute;left:0;right:0;bottom:6px;text-align:center;
+  font-size:11px;color:#5A7496;pointer-events:none;letter-spacing:.4px;
+  text-shadow:0 1px 4px #000;
+}
+
+/* ---------- 工具条 ---------- */
+.tools{display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));flex:none}
+.tools button{
+  flex:1;background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:10px 4px;font-size:13px;font-family:inherit;cursor:pointer;
+  position:relative; min-height:44px;
+}
+.tools button:active{background:#2A2539}
+.tools button[disabled]{opacity:.35;cursor:default}
+.tools button i{
+  font-style:normal;font-size:10px;color:var(--inkFaint);display:block;margin-top:1px;
+}
+#machTools{gap:12px;align-items:stretch}
+.tools button.pri{
+  background:linear-gradient(180deg,#3FE8FF,#1FA8C4);
+  color:#06222B;border-color:#3FE8FF;font-weight:700;
+  box-shadow:0 0 22px rgba(63,232,255,.34);
+  font-size:16px;
+}
+.tools button.pri i{color:rgba(6,34,43,.7)}
+.tools button.pri[disabled]{box-shadow:none;opacity:.4}
+
+/* 方向摇杆画在画布内的机台操作台上，这里只留开始键 */
+
+/* ---------- 选项 ---------- */
+#opts{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+  padding:0 14px calc(10px + env(safe-area-inset-bottom));flex:none;
+}
+#opts label{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--inkDim);
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:5px 9px;cursor:pointer;
+}
+#opts input{accent-color:var(--gold);margin:0;width:12px;height:12px}
+
+/* ---------- 返回博客 ---------- */
+.back-link{
+  position:fixed;top:10px;right:12px;z-index:30;
+  padding:6px 12px;border-radius:8px;text-decoration:none;
+  background:rgba(19,25,53,.78);border:1px solid rgba(63,232,255,.32);
+  color:var(--inkDim);font:inherit;font-size:12px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.back-link:hover{background:rgba(63,232,255,.14);color:var(--gold);border-color:var(--gold)}
+
+/* ---------- 弹窗 ---------- */
+.modal{
+  position:fixed;inset:0;background:#000A;display:flex;align-items:center;justify-content:center;
+  padding:20px;z-index:10;backdrop-filter:blur(2px);
+}
+.modal.hidden{display:none}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px;max-width:460px;width:100%;max-height:82vh;overflow:auto;
+}
+.card h2{margin:0 0 14px;font-size:17px}
+.card table{width:100%;border-collapse:collapse;font-size:12px}
+.card td{padding:5px 0;border-bottom:1px solid var(--line);color:var(--inkDim)}
+.card td:last-child{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.card .big{font-size:32px;text-align:center;color:var(--gold);letter-spacing:3px}
+.card p.note{font-size:11px;color:var(--inkFaint);line-height:1.7;margin:14px 0 0}
+.row{display:flex;gap:10px;margin-top:16px}
+.row button{
+  flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer;
+}
+.row button.pri{background:var(--gold);color:#231F10;border-color:var(--gold);font-weight:600}
+
+@media (max-width:768px){
+  .back-link{top:8px;right:8px;font-size:11px;padding:5px 9px}
+  .bar b{font-size:15px}
+  .bar .cell.wide{flex:1.4}
+  #chips{max-height:30px}
+}
+@media (max-height:560px){
+  .tools button{min-height:38px;padding:7px 4px;font-size:12px}
+  #opts{display:none}
+}
