@@ -61,8 +61,8 @@ Fluid.events = {
       }, 300);
     });
 
-    // Close grid menu when a link inside it is clicked
-    mobileGridMenu.on('click', 'a[href]:not([href="javascript:;"])', function() {
+    // Close grid menu when a link inside it is clicked（含搜索按钮 javascript:;，避免关闭搜索弹窗后菜单仍盖在页面上/锁滚动）
+    mobileGridMenu.on('click', 'a[href]', function() {
       mobileGridMenu.removeClass('show');
       jQuery('.animated-icon').removeClass('open');
       jQuery('body').removeClass('mobile-menu-open');
@@ -135,7 +135,8 @@ Fluid.events = {
       var boardRight = board[0].getClientRects()[0].right;
       var bodyWidth = document.body.offsetWidth;
       var right = bodyWidth - boardRight;
-      posDisplay = right >= 50;
+      // 窄屏下正文卡片占满宽度（right≈0），也要显示返回顶部按钮；其 right 由样式表固定在 16px
+      posDisplay = right >= 50 || window.innerWidth < 992;
       topArrow.css({
         'bottom': posDisplay && scrollDisplay ? '20px' : '-60px',
         'right' : right - 64 + 'px'

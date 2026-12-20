@@ -41,6 +41,22 @@ page.banner_mask_alpha = page.banner_mask_alpha || theme.post.banner_mask_alpha
               <%- partial('_partials/plugins/encrypt') %>
               <%- inject_point('postMarkdownEnd') %>
             <% } else { %>
+              <%
+                // 移动端（<992px）折叠目录：由 toc() 按正文 h2/h3 服务端生成，不依赖 JS；桌面端隐藏，仍用右侧 TOC
+                var mobileTocHtml = toc(page.content, { min_depth: 2, max_depth: 3, list_number: false, class: 'mtoc' });
+                var mobileTocCount = mobileTocHtml ? (mobileTocHtml.match(/mtoc-item/g) || []).length : 0;
+              %>
+              <% if (mobileTocHtml) { %>
+                <details class="mobile-toc">
+                  <summary>
+                    <span class="mobile-toc-label"><i class="iconfont icon-list" aria-hidden="true"></i>目录</span>
+                    <span class="mobile-toc-meta"><%= mobileTocCount %> 节 <i class="iconfont icon-arrowdown mobile-toc-arrow" aria-hidden="true"></i></span>
+                  </summary>
+                  <nav class="mobile-toc-body" aria-label="文章目录">
+                    <%- mobileTocHtml %>
+                  </nav>
+                </details>
+              <% } %>
               <div class="markdown-body">
                 <%- inject_point('postMarkdownBegin') %>
                 <%- page.content %>

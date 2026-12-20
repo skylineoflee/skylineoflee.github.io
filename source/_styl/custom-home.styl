@@ -1781,6 +1781,7 @@ body.modal-open header.navbar
 // 关键：导航栏已改为完全不透明背景，内容永远无法透过导航栏显示。
 //     关于内容卡片使用与主页 .tile 完全一致的样式（渐变玻璃 + 阴影 + 圆角）。
 .about-content.page-content
+  position relative // 伪元素（顶部高光条 / 右下光弧）以卡片自身为定位基准，否则会挂到 .col-12 上并横向溢出
   margin-top 88px
   overflow hidden
   border-radius 24px
@@ -1857,3 +1858,313 @@ body.modal-open header.navbar
 
   h1
     color $neon-green !important
+
+// ============================================================================
+// 移动端适配（≤767px 手机）
+// 全量排查覆盖：文章页（卡片边距 / 正文排版 / 宽表格 / 代码块 / 移动端目录 / 图片 / 版权块）、
+//               子页 banner 高度、归档与分类标题折行、关于页卡片定位与内边距、
+//               标签云内边距、导航栏菜单按钮触控热区
+// ============================================================================
+
+// --- 导航栏菜单按钮：44×44 触控热区 ---
+@media (max-width 991.98px)
+  .navbar-toggler, #navbar-toggler-btn
+    display inline-flex !important
+    align-items center
+    justify-content center
+    min-width 44px
+    min-height 44px
+    padding 0 !important
+
+// --- 文章页移动端目录（post.ejs 用 toc() 渲染，<992px 显示，桌面交给右侧 TOC）---
+.mobile-toc
+  display none
+  margin 0 0 1.25rem !important
+  border 1px solid rgba(255, 255, 255, 0.08)
+  border-radius 12px
+  background rgba(255, 255, 255, 0.035)
+  overflow hidden
+
+  summary
+    display flex
+    align-items center
+    justify-content space-between
+    gap 12px
+    min-height 46px
+    padding 0.55rem 0.95rem
+    cursor pointer
+    user-select none
+    list-style none
+    font-size 14px
+    font-weight 600
+    color $text-main
+
+    &::-webkit-details-marker
+      display none
+
+    &::marker
+      content ''
+
+  .mobile-toc-label
+    display inline-flex
+    align-items center
+    gap 8px
+
+    i
+      color $neon-green
+      font-size 1rem
+
+  .mobile-toc-meta
+    display inline-flex
+    align-items center
+    gap 6px
+    font-size 12px
+    font-weight 400
+    color $text-dim
+    white-space nowrap
+
+  .mobile-toc-arrow
+    font-size 12px
+    transition transform 0.2s ease
+
+  &[open] .mobile-toc-arrow
+    transform rotate(180deg)
+
+  .mobile-toc-body
+    max-height 55vh
+    overflow-y auto
+    -webkit-overflow-scrolling touch
+    overscroll-behavior contain
+    padding 0.35rem 0.95rem 0.8rem
+    border-top 1px solid rgba(255, 255, 255, 0.06)
+
+    .mtoc, .mtoc-child
+      list-style none !important
+      margin 0 !important
+      padding-left 0 !important
+
+    .mtoc-child
+      padding-left 1rem !important
+
+    .mtoc-item
+      margin 0 !important
+      padding 0 !important
+      line-height 1.5
+
+    .mtoc-link
+      display block
+      padding 6px 0
+      font-size 13.5px
+      line-height 1.5
+      color $text-dim !important
+      border-bottom none !important
+      text-decoration none !important
+
+      &:active, &:hover
+        color $neon-green !important
+
+    .mtoc-child .mtoc-link
+      font-size 13px
+
+@media (max-width 991.98px)
+  .mobile-toc
+    display block
+
+// --- ≤767px：手机端布局与排版 ---
+@media (max-width 767px)
+  // 1) 非文章页 banner 压到 180px，避免首屏被标题占掉一半
+  body:not(:has(.post-content)) #banner.banner,
+  body:not(:has(.post-content)) header:has(#banner.banner),
+  body:not(:has(.post-content)) header:has(#banner.banner) .header-inner
+    height 180px !important
+    min-height 150px !important
+    max-height 36vh
+
+  body:not(:has(.post-content)) .about-avatar
+    margin-top -4rem
+
+  // 2) 文章卡片两侧留出边距，圆角卡片不贴屏幕边缘
+  .post-content
+    margin-left 8px !important
+    margin-right 8px !important
+    padding 1.25rem 1rem !important
+    border-radius 16px !important
+
+  // 3) 正文排版：长链接/长单词可折行；图片占满正文宽度
+  .markdown-body
+    p, li, a
+      overflow-wrap anywhere
+      word-break break-word
+
+    p > img, p > a > img, figure > img, figure > a > img
+      max-width 100% !important
+      margin 1rem auto !important
+
+    > h2
+      font-size 1.3rem !important
+      margin 1.5em 0 0.6em !important
+
+    > h3
+      font-size 1.12rem !important
+
+    blockquote
+      padding 0.85em 1em !important
+
+  // 4) 表格：在卡片内横向滚动（不再被 overflow:hidden 裁切，也不再把列挤成窄条）
+  .markdown-body table
+    display block !important
+    width 100% !important
+    max-width 100% !important
+    overflow-x auto !important
+    overflow-y hidden !important
+    -webkit-overflow-scrolling touch
+    overscroll-behavior-x contain
+    border-radius 10px !important
+
+    th, td
+      padding 8px 10px !important
+      font-size 14px !important
+      line-height 1.6 !important
+
+    th
+      white-space nowrap
+
+  // ≥5 列的密集表格：给单元格最小宽度，避免中文被压成 3 字/行
+  .markdown-body table:has(tr > :nth-child(5))
+    th, td
+      min-width 6.5em
+
+  // 5) 代码块：横向滚动 + 精简行号列与内边距（行号与代码行严格对齐）
+  .markdown-body figure.highlight
+    margin 0.9rem 0 !important
+
+    table
+      overflow-x auto !important
+
+    td
+      padding 0 !important
+
+    td.gutter pre, td.code > pre
+      margin 0 !important
+      padding-top 1rem !important
+      padding-bottom 1rem !important
+      line-height 1.6 !important
+      font-size 13px !important
+      box-shadow none !important
+
+    td.gutter pre
+      padding-left 0.55rem !important
+      padding-right 0.55rem !important
+      border-radius 10px 0 0 10px !important
+
+    td.code > pre
+      padding-left 1rem !important
+      padding-right 1rem !important
+      border-radius 0 10px 10px 0 !important
+
+    td.code > pre code
+      font-size 1em !important
+
+    .code-widget
+      top 0.25rem !important
+      right 0.3rem !important
+      padding 0.35rem 0.4rem !important
+      font-size 0.8rem !important
+
+  // 6) 版权信息块收紧
+  .license-box
+    padding 1rem !important
+    font-size 0.85rem !important
+
+  // 7) 归档 / 分类：标题允许 2 行，不再一个词就省略号
+  .list-group .list-group-item .list-group-item-title
+    white-space normal !important
+    display -webkit-box !important
+    -webkit-box-orient vertical
+    -webkit-line-clamp 2
+    line-clamp 2
+    overflow hidden !important
+    text-overflow ellipsis !important
+    line-height 1.45
+
+  .category-list
+    padding 1.25rem 1rem !important
+    border-radius 18px !important
+
+    .category-collapse
+      padding-left 0.5rem !important
+
+    .category-item
+      font-size 1.15rem
+
+  .category-post-list .list-group-item
+    padding 0.7rem 0.85rem !important
+
+  .category-post
+    white-space normal !important
+    display -webkit-box !important
+    -webkit-box-orient vertical
+    -webkit-line-clamp 2
+    line-clamp 2
+    overflow hidden !important
+    text-overflow ellipsis !important
+    line-height 1.45
+
+  // 8) 标签云 / 关于页卡片：内边距收紧
+  .tagcloud
+    padding 1.75rem 1.25rem !important
+    border-radius 18px !important
+
+  .about-content.page-content
+    padding 1.5rem 1.25rem !important
+    border-radius 18px !important
+
+  // 9) 文章页 banner 标题：全局 28px 覆盖了 Fluid 的手机字号，长标题会撑破 240px banner；
+  //    这里对齐 Fluid 的 1.5rem / 1.35rem 分级，并让 banner-text 多占一点宽度
+  #banner .banner-text
+    width 92% !important
+
+  #banner #subtitle
+    font-size 24px !important
+
+  // 10) 触控热区：关于页图标保持 inline 排布不变，仅用左右对称 padding 把点击区扩到 32×44
+  .about-icons > a
+    padding 10px 4px !important
+    margin-right 0 !important
+
+  // 11) 首页侧栏社交图标 32×32 → 40×40（手机触控更易点中）
+  .side-social a
+    width 40px !important
+    height 40px !important
+
+  // 12) 返回顶部按钮 40×40 → 44×44
+  #scroll-top-button
+    min-width 44px !important
+    min-height 44px !important
+
+// --- 极窄屏（≤575px）：banner 标题与内边距再收一档，320px 长标题多行也不溢出 ---
+@media (max-width 575px)
+  #banner .banner-text
+    padding 1.5rem 0.75rem 1rem !important
+
+  #banner #subtitle
+    font-size 21px !important
+
+  // 文章页 banner 标题多行时整体下移 6px，确保首行完整落在 61px 导航栏下方
+  body:has(.post-content) #banner .mask.flex-center
+    padding-top 40px !important
+
+// --- 窄屏关于页二维码浮层：改为贴图标右侧展开，避免居中的 10rem 浮层在小屏横向溢出 ---
+// 仅 hover 设备生效；触屏（hover:none）走 links-qr.css 的静态展开，不受影响
+@media (max-width 767px) and (hover: hover)
+  .about-icons .qr-float
+    left auto
+    right -8px
+    transform scale(0.92)
+    transform-origin top right
+
+  .about-icons .qr-trigger:hover .qr-float,
+  .about-icons .qr-trigger:focus .qr-float,
+  .about-icons a[href^="#qrcode"]:hover .qr-float,
+  .about-icons a[href^="#qrcode"]:focus .qr-float
+    transform scale(1)
