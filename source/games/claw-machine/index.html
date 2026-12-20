@@ -20,12 +20,12 @@ layout: false
   <div class="cell coin"><b id="coins">12</b><span>金币</span></div>
   <div class="cell"><b id="clawPos">–</b><span id="clawRow">爪机位置</span></div>
   <div class="cell"><b id="gripVal">–</b><span>抓握力</span></div>
-  <div class="cell"><b id="leftCount">56</b><span>机台剩余</span></div>
+  <div class="cell"><b id="leftCount">28</b><span>机台剩余</span></div>
   <div class="cell"><b id="gotCount">0</b><span>已抓到</span></div>
   <div class="cell"><b id="solvedCount">0</b><span>已点亮</span></div>
   <div class="cell wide">
     <div id="chips"></div>
-    <span>收藏（56 个公仔，每个谜题都不同）</span>
+    <span id="collectLabel">收藏（28 个公仔，每个谜题都不同）</span>
   </div>
 </div>
 
@@ -91,13 +91,13 @@ layout: false
 
 <div class="modal hidden" id="clearModal">
   <div class="card">
-    <div class="big" id="cSolved">0 / 56</div>
+    <div class="big" id="cSolved">0 / 28</div>
     <h2 style="text-align:center">清台！</h2>
     <table>
       <tr><td>点亮率</td><td id="cRate">–</td></tr>
       <tr><td>完美通关</td><td id="cPerfect">–</td></tr>
     </table>
-    <p class="note">56 个公仔，每个谜题都不一样 —— 全部抓完了。</p>
+    <p class="note" id="cNote">28 个公仔，每个谜题都不一样 —— 全部抓完了。</p>
     <div class="row"><button class="pri" id="btnClearAgain">再来一台</button></div>
   </div>
 </div>

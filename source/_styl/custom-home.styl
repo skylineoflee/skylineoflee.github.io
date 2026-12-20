@@ -1,6 +1,6 @@
 // ============================================================================
-// 首页模块化样式（WenXiBuddy 风格重构 v2 —— 排版对齐）
-// 风格：深色玻璃拟态 + 翡翠绿主色调 + 双栏布局 + 3D 扇形 hero
+// 首页模块化样式（深色玻璃拟态 + 翡翠绿）
+// 风格：深色玻璃拟态 + 翡翠绿主色调 + 双栏布局（左侧固定面板 + 右侧模块流）
 // ============================================================================
 
 // --- 调色板（WenXiBuddy 风格）---
@@ -30,26 +30,7 @@ $mono-font      = 'JetBrains Mono', 'Fira Code', 'Consolas', monospace
 //       + 1 层细微 noise（细密星点），全部 fixed 不滚动
 // ============================================================================
 
-// --- 1) 呼吸动画（氛围层缓慢脉动，12s 循环）---
-@keyframes aurora-breathe
-  0%
-    opacity 0.85
-    transform scale(1) translate(0, 0)
-  50%
-    opacity 1
-    transform scale(1.03) translate(-1%, 0.5%)
-  100%
-    opacity 0.85
-    transform scale(1) translate(0, 0)
-
-// --- 2) 星点漂移动画（细密层轻微位移）---
-@keyframes starfield-drift
-  0%
-    transform translate(0, 0)
-  50%
-    transform translate(-0.5%, 0.3%)
-  100%
-    transform translate(0, 0)
+// 注：原 aurora-breathe / starfield-drift 背景无限动画已移除（叠加毛玻璃时拖慢滚动）
 
 // --- 3) 全局 body：深色渐变底色 + 固定背景（用 html 元素承担，body 自然延伸）---
 html
@@ -65,7 +46,7 @@ body
   min-height 100vh !important
   // body 高度由内容自然撑开
 
-  // 唯一氛围层：与卡片磨砂风格统一的中性光晕
+  // 静态氛围层：与卡片磨砂风格统一的中性光晕（不做动画，避免毛玻璃持续重新采样）
   &::before
     content ''
     position fixed
@@ -75,8 +56,6 @@ body
     background:
       radial-gradient(ellipse 600px 400px at 20% -5%, rgba(34, 197, 94, 0.06), transparent 70%),
       radial-gradient(ellipse 700px 450px at 90% 100%, rgba(255, 255, 255, 0.025), transparent 70%)
-    animation aurora-breathe 18s ease-in-out infinite
-    will-change transform, opacity
 
   // 第二层氛围：细密星点（subtle noise）
   &::after
@@ -103,7 +82,6 @@ body
       radial-gradient(circle 1px at 70% 8%, rgba(255,255,255,0.40), transparent 60%),
       radial-gradient(circle 1px at 22% 48%, rgba(255,255,255,0.30), transparent 60%)
     background-repeat no-repeat
-    animation starfield-drift 60s ease-in-out infinite
 
   > *:not(.bg-orbs):not(.modal):not(.modal-backdrop)
     position relative
@@ -178,8 +156,8 @@ body
   border-radius 24px !important
   padding 2.5rem 3rem !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(20px) saturate(140%) !important
-  -webkit-backdrop-filter blur(20px) saturate(140%) !important
+  backdrop-filter blur(8px) saturate(120%) !important
+  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   position relative
   overflow hidden
 
@@ -262,8 +240,8 @@ body.home-page
     will-change transform !important
     contain layout style paint !important
     background linear-gradient(180deg, #24272D 0%, #16181C 100%) !important
-    backdrop-filter blur(26px) saturate(135%) !important
-    -webkit-backdrop-filter blur(26px) saturate(135%) !important
+    backdrop-filter blur(8px) saturate(120%) !important
+    -webkit-backdrop-filter blur(8px) saturate(120%) !important
     border-bottom 1px solid rgba(255, 255, 255, 0.06) !important
     box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important
     border-radius 0 0 20px 20px !important
@@ -273,7 +251,7 @@ body.home-page
 
   .navbar.scrolling-navbar.top-nav-collapse
     background linear-gradient(180deg, rgba(36, 39, 45, 0.75) 0%, rgba(22, 24, 28, 0.85) 100%) !important
-    backdrop-filter blur(26px) saturate(135%) !important
+    backdrop-filter blur(8px) saturate(120%) !important
     box-shadow 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important
 
   // 搜索 modal 打开时，导航栏让位（保证 modal 输入框可点击）
@@ -335,11 +313,11 @@ body.home-page
   min-width 0
   order 2
 
-  // 单列布局（移动端）时侧栏面板在前、正文在后，与桌面基础 order 保持一致
+  // 窄屏：正文优先，侧栏移到页面下方
   @media (max-width 1080px)
-    order 2
+    order 1
 
-// 右侧固定面板
+// 左侧固定面板（名片含统计 + 标签云）
 .home-side
   position sticky
   top 84px // 67px 固定导航栏 + 17px 间距，滚动时避免卡片钻到导航栏底下
@@ -349,18 +327,18 @@ body.home-page
   gap 20px
   align-self start
 
-  // 修复：原先这里用 max-height calc(100vh - 100px) + overflow-y auto 做侧栏内部滚动，
-  // 但四张卡合计约 950px，超过多数浏览器视口高度，滚动容器会把最后一张卡（标签云）
-  // 的下边框裁掉、内容显示不全。改为：视口足够高时才 sticky，否则退化为静态，
-  // 交给页面滚动浏览，绝不裁切内容。
-  @media (max-height 1060px)
+  // 侧栏精简为两张卡（约 450px 高），720px 高视口也能完整展示；
+  // 仅极矮视口放不下时退化为静态，避免裁切内容。
+  @media (max-height 580px)
     position static
 
+  // ≤1080px：正文在前、侧栏在后；两张卡并排，≤640px 单列
   @media (max-width 1080px)
     position static
-    order 1
+    order 2
     display grid
     grid-template-columns repeat(2, 1fr)
+    align-items start
     gap 16px
 
   @media (max-width 640px)
@@ -369,8 +347,8 @@ body.home-page
 // 侧栏卡片（灰色磨砂玻璃）
 .side-card
   background linear-gradient(180deg, rgba(42, 45, 50, 0.6) 0%, rgba(28, 30, 33, 0.65) 100%)
-  backdrop-filter blur(24px) saturate(130%)
-  -webkit-backdrop-filter blur(24px) saturate(130%)
+  backdrop-filter blur(8px) saturate(120%)
+  -webkit-backdrop-filter blur(8px) saturate(120%)
   border 1px solid rgba(255, 255, 255, 0.06)
   border-radius 16px
   padding 20px
@@ -394,7 +372,7 @@ body.home-page
 // 侧栏卡片标题
 .side-card-title
   font-family $mono-font
-  font-size 13px
+  font-size 14px
   font-weight 600
   color $text-main
   letter-spacing 0.12em
@@ -451,7 +429,7 @@ body.home-page
   letter-spacing 0.08em
 
 .side-intro
-  font-size 13px
+  font-size 14px
   color $text-dim
   line-height 1.6
   margin 0 0 14px
@@ -481,7 +459,7 @@ body.home-page
       box-shadow 0 4px 14px rgba(0, 0, 0, 0.5)
       transform translateY(-2px)
 
-// --- 统计卡 ---
+// --- 统计（已并入名片卡底部） ---
 .side-stats
   display grid
   grid-template-columns repeat(3, 1fr)
@@ -491,8 +469,8 @@ body.home-page
   display flex
   flex-direction column
   align-items center
-  gap 6px
-  padding 14px 8px
+  gap 4px
+  padding 9px 6px
   border-radius 10px
   background rgba(255, 255, 255, 0.04)
   border 1px solid rgba(255, 255, 255, 0.05)
@@ -504,69 +482,19 @@ body.home-page
 
 .side-stat-num
   font-family $mono-font
-  font-size 22px
+  font-size 19px
   font-weight 700
   color $text-main
   line-height 1
 
 .side-stat-label
-  font-size 11px
-  color $text-dim
-
-// --- 最新文章卡 ---
-.side-recent-list
-  list-style none
-  margin 0
-  padding 0
-
-  li
-    margin 0
-
-.side-recent-item
-  display flex
-  align-items center
-  gap 12px
-  padding 10px 0
-  border-bottom 1px solid rgba(255, 255, 255, 0.05)
-  transition all 0.2s
-  text-decoration none
-
-  &:hover
-    .side-recent-title
-      color $neon-green
-
-  &:last-child
-    border-bottom none
-
-.side-recent-index
-  font-family $mono-font
   font-size 12px
   color $text-dim
-  flex-shrink 0
-  width 24px
-  text-align right
-  opacity 0.6
 
-.side-recent-text
-  display flex
-  flex-direction column
-  gap 2px
-  min-width 0
-
-.side-recent-title
-  font-size 13px
-  color $text-main
-  line-height 1.4
-  transition color 0.2s
-  overflow hidden
-  text-overflow ellipsis
-  white-space nowrap
-
-.side-recent-date
-  font-family $mono-font
-  font-size 11px
-  color $text-dim
-  opacity 0.7
+.side-profile-stats
+  margin-top 16px
+  padding-top 14px
+  border-top 1px solid rgba(255, 255, 255, 0.07)
 
 // --- 标签云卡 ---
 .side-tag-cloud
@@ -617,8 +545,8 @@ body.home-page
   display flex
   align-items baseline
   justify-content space-between
-  margin-bottom 20px
-  padding-bottom 14px
+  margin-bottom 22px
+  padding-bottom 16px
   border-bottom 1px solid rgba(255, 255, 255, 0.06)
   position relative
 
@@ -632,8 +560,9 @@ body.home-page
     background linear-gradient(90deg, rgba(255, 255, 255, 0.6), transparent)
 
 .module-title
-  font-size 17px
+  font-size 21px
   font-weight 600
+  line-height 1.25
   margin 0
   color $text-main
   letter-spacing -0.01em
@@ -643,14 +572,14 @@ body.home-page
 
   &::before
     content ''
-    width 8px
-    height 8px
+    width 9px
+    height 9px
     border-radius 2px
     background rgba(255, 255, 255, 0.7)
     box-shadow 0 0 12px rgba(255, 255, 255, 0.2)
 
 .module-name-en
-  font-size 11px
+  font-size 12px
   color $text-dim
   letter-spacing 0.15em
   font-weight 400
@@ -658,12 +587,12 @@ body.home-page
   text-transform uppercase
 
 .module-subtitle
-  font-size 13px
+  font-size 14px
   color $text-dim
   margin 0
 
 .module-more
-  font-size 13px
+  font-size 14px
   color $neon-green
   padding 6px 14px
   border-radius 8px
@@ -679,7 +608,7 @@ body.home-page
 // 主区卡片网格：2 列紧凑（WenXiBuddy 信息密度）
 .module-grid
   display grid
-  gap 14px
+  gap 16px
   grid-template-columns repeat(2, 1fr)
 
   @media (max-width 1200px)
@@ -743,8 +672,8 @@ body:not(:has(.post-content)) .about-avatar
   border-radius 24px
   border 1px solid rgba(255, 255, 255, 0.06)
   background linear-gradient(180deg, rgba(36, 39, 45, 0.55) 0%, rgba(22, 24, 28, 0.72) 100%)
-  backdrop-filter blur(26px) saturate(135%)
-  -webkit-backdrop-filter blur(26px) saturate(135%)
+  backdrop-filter blur(8px) saturate(120%)
+  -webkit-backdrop-filter blur(8px) saturate(120%)
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1)
   transition all 0.35s cubic-bezier(0.4, 0, 0.2, 1)
 
@@ -799,7 +728,7 @@ body:not(:has(.post-content)) .about-avatar
     background linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 50%, rgba(10, 10, 11, 0.85) 100%)
 
 .tile-body
-  padding 18px 20px 20px
+  padding 20px 22px 22px
 
 // 标题行
 .tile-head
@@ -807,17 +736,17 @@ body:not(:has(.post-content)) .about-avatar
   align-items flex-start
   justify-content space-between
   gap 8px
-  margin-bottom 8px
+  margin-bottom 10px
 
 .tile-title
-  font-size 15px
+  font-size 17px
   font-weight 600
   color $text-main
-  line-height 1.4
+  line-height 1.45
   margin 0
   display -webkit-box
-  -webkit-line-clamp 1
-  line-clamp 1
+  -webkit-line-clamp 2
+  line-clamp 2
   -webkit-box-orient vertical
   overflow hidden
   text-overflow ellipsis
@@ -827,7 +756,7 @@ body:not(:has(.post-content)) .about-avatar
 
 .tile-cat
   flex-shrink 0
-  font-size 11px
+  font-size 12px
   padding 4px 10px
   border-radius 6px
   background rgba(255, 255, 255, 0.06)
@@ -838,10 +767,10 @@ body:not(:has(.post-content)) .about-avatar
   white-space nowrap
 
 .tile-excerpt
-  font-size 13px
+  font-size 14px
   color $text-dim
-  line-height 1.6
-  margin 0 0 12px
+  line-height 1.7
+  margin 0 0 14px
   display -webkit-box
   -webkit-line-clamp 2
   line-clamp 2
@@ -856,7 +785,7 @@ body:not(:has(.post-content)) .about-avatar
   font-size 12px
   color $text-dim
   font-family $mono-font
-  margin-bottom 10px
+  margin-bottom 12px
 
   time, span
     display inline-flex
@@ -875,7 +804,7 @@ body:not(:has(.post-content)) .about-avatar
   gap 6px
 
 .chip
-  font-size 11px
+  font-size 12px
   padding 4px 10px
   border-radius 6px
   background rgba(255, 255, 255, 0.05)
@@ -922,8 +851,8 @@ body:not(:has(.post-content)) .about-avatar
 .tile-status
   display inline-flex
   align-items center
-  padding 3px 9px
-  font-size 10px
+  padding 4px 10px
+  font-size 12px
   font-family $mono-font
   letter-spacing 0.05em
   border-radius 5px
@@ -956,7 +885,7 @@ body:not(:has(.post-content)) .about-avatar
   display inline-block
   margin-top 8px
   padding 4px 10px
-  font-size 11px
+  font-size 12px
   font-family $mono-font
   border-radius 6px
   background rgba(255, 255, 255, 0.06)
@@ -1268,6 +1197,87 @@ $border-green  = rgba(255, 255, 255, 0.18)
       font-size 1.1em !important
       color $neon-green !important
 
+// 7.1) 文章页：正文 + 目录作为一组居中（≥992px）
+// Fluid 原始三列中左列留空，正文单独居中、目录贴右缘；
+// 这里隐藏空左列，让正文列与目录列合成 1120px（左右各 24px 内边距）的居中网格。
+@media (min-width 992px)
+  body:has(.post-content)
+    .container-fluid.nopadding-x > .row.nomargin-x
+      display grid !important
+      grid-template-columns minmax(0, 1fr) 252px
+      justify-content center
+      align-items stretch
+      gap 0 32px
+      width 100%
+      max-width 1120px
+      margin 0 auto !important
+      padding 0 24px
+      box-sizing border-box
+
+    .container-fluid.nopadding-x > .row.nomargin-x > .side-col:first-child
+      display none !important
+
+    .container-fluid.nopadding-x > .row.nomargin-x > .col-lg-8
+      flex none !important
+      width auto !important
+      max-width none !important
+      min-width 0
+      padding 0 !important
+
+    #board-ctn.container
+      width 100% !important
+      max-width none !important
+      margin 0 !important
+      padding 0 !important
+
+    #board
+      width 100% !important
+
+    .post-content
+      width 100% !important
+      max-width none !important
+
+    .container-fluid.nopadding-x > .row.nomargin-x > .side-col:last-child
+      width auto !important
+      max-width none !important
+      min-width 0
+      padding 0 !important
+
+    aside.sidebar
+      width 100% !important
+      margin 0 !important
+      padding 0 !important
+      top 84px !important
+
+    #toc
+      .toc-body
+        max-height calc(100vh - 196px) !important // 留出返回顶部按钮的高度：目录底边 = 顶 84 + 头 32 + (视口 - 196) = 视口 - 80，按钮顶 = 视口 - 60，间距 20
+
+        > ol
+          padding-left 0 !important
+
+        ol ol
+          padding-left 12px !important
+
+        a
+          font-size 13.5px !important
+          text-wrap balance
+
+        ol a
+          font-size 13px !important
+
+      .toc-list-item
+        -webkit-line-clamp 3 !important
+        line-clamp 3 !important
+
+// 返回顶部按钮贴视口右侧（主题脚本按 #board 宽度计算 right，文章页会挤进目录列）
+#scroll-top-button
+  right 24px !important
+
+@media (max-width 768px)
+  #scroll-top-button
+    right 16px !important
+
 // 8) 上一/下一篇文章
 .post-prevnext
   a
@@ -1458,8 +1468,8 @@ footer
   contain layout style paint !important
   isolation isolate !important
   background linear-gradient(180deg, #24272D 0%, #16181C 100%) !important
-  backdrop-filter blur(26px) saturate(135%) !important
-  -webkit-backdrop-filter blur(26px) saturate(135%) !important
+  backdrop-filter blur(8px) saturate(120%) !important
+  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   border-bottom 1px solid rgba(255, 255, 255, 0.06) !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important
   border-radius 0 0 20px 20px !important
@@ -1469,7 +1479,7 @@ footer
 
   &.scrolling-navbar.top-nav-collapse
     background linear-gradient(180deg, #24272D 0%, #16181C 100%) !important
-    backdrop-filter blur(26px) saturate(135%) !important
+    backdrop-filter blur(8px) saturate(120%) !important
     box-shadow 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important
 
 // --- 修复：搜索 modal 打开时，导航栏让位给 modal ---
@@ -1543,8 +1553,8 @@ body.modal-open header.navbar
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 24px !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(26px) saturate(135%) !important
-  -webkit-backdrop-filter blur(26px) saturate(135%) !important
+  backdrop-filter blur(8px) saturate(120%) !important
+  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   padding 3rem 2rem !important
   margin 1rem 0 2rem !important
   transition all 0.3s ease !important
@@ -1595,8 +1605,8 @@ body.modal-open header.navbar
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 24px !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(26px) saturate(135%) !important
-  -webkit-backdrop-filter blur(26px) saturate(135%) !important
+  backdrop-filter blur(8px) saturate(120%) !important
+  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   padding 2rem !important
   margin-bottom 1.5rem !important
 
@@ -1685,8 +1695,8 @@ body.modal-open header.navbar
     background rgba(24, 26, 31, 0.86) !important
     border 1px solid rgba(255, 255, 255, 0.1) !important
     border-radius 20px !important
-    backdrop-filter blur(26px) saturate(135%) !important
-    -webkit-backdrop-filter blur(26px) saturate(135%) !important
+    backdrop-filter blur(8px) saturate(120%) !important
+    -webkit-backdrop-filter blur(8px) saturate(120%) !important
     box-shadow 0 16px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important
     color $text-main !important
 
@@ -1767,8 +1777,8 @@ body.modal-open header.navbar
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 24px !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(26px) saturate(135%) !important
-  -webkit-backdrop-filter blur(26px) saturate(135%) !important
+  backdrop-filter blur(8px) saturate(120%) !important
+  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   transition all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important
   // 百分比宽度 + margin，避免被 col-md-10 内部宽度不确定性影响
   // 必须覆盖 Fluid main.css 的 .links .card { min-width: 33% }
@@ -1865,8 +1875,8 @@ body.modal-open header.navbar
   border-radius 24px
   border 1px solid rgba(255, 255, 255, 0.06)
   background linear-gradient(180deg, rgba(36, 39, 45, 0.55) 0%, rgba(22, 24, 28, 0.72) 100%)
-  backdrop-filter blur(26px) saturate(135%)
-  -webkit-backdrop-filter blur(26px) saturate(135%)
+  backdrop-filter blur(8px) saturate(120%)
+  -webkit-backdrop-filter blur(8px) saturate(120%)
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1)
   padding 3rem
 
@@ -1921,8 +1931,8 @@ body.modal-open header.navbar
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 24px !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(26px) saturate(135%) !important
-  -webkit-backdrop-filter blur(26px) saturate(135%) !important
+  backdrop-filter blur(8px) saturate(120%) !important
+  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   padding 3rem 2rem !important
   margin 2rem auto !important
 

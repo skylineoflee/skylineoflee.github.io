@@ -93,24 +93,6 @@
     <% } %>
     <% import_js(theme.static_prefix.internal_js, 'umami-view.js', 'defer') %>
 
-  <%# 自定义：纯客户端 PV/UV 计数（localStorage） %>
-  <% } else if (theme.footer.statistics.source === 'custom') { %>
-    <% if (pv_texts.length >= 2) { %>
-      <span id="local-site-pv" style="display: none">
-        <%- pv_texts[0] %>
-        <span id="local-site-pv-value">0</span>
-        <%- pv_texts[1] %>
-      </span>
-    <% } %>
-    <% if (uv_texts.length >= 2) { %>
-      <span id="local-site-uv" style="display: none">
-        <%- uv_texts[0] %>
-        <span id="local-site-uv-value">0</span>
-        <%- uv_texts[1] %>
-      </span>
-    <% } %>
-    <%# 客户端计数脚本：每次访问 +1 PV，每个新访客 +1 UV %>
-    <%- js('js/site-pv-uv.js') %>
   <% } %>
 
 </div>

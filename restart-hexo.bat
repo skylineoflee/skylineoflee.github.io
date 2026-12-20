@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 chcp 65001 >nul
 title Hexo 重启工具
-cd /d e:\MY\gitee\skylineoflee.github.io
+cd /d "%~dp0"
 
 echo ============================================
 echo            Hexo 本地服务器重启工具

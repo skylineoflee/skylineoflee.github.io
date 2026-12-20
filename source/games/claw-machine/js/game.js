@@ -38,7 +38,19 @@
   /* ==========================================================
      启动
      ========================================================== */
+  /* 静态文案里的公仔数量统一从 CFG.TOY_COUNT 派生，避免堆层数改了文案还写死旧数字 */
+  Game.prototype.syncStaticCounts = function () {
+    var n = CFG.TOY_COUNT;
+    var collect = $('collectLabel');
+    if (collect) collect.textContent = '收藏（' + n + ' 个公仔，每个谜题都不同）';
+    var note = $('cNote');
+    if (note) note.textContent = n + ' 个公仔，每个谜题都不一样 —— 全部抓完了。';
+    $('leftCount').textContent = n;
+    $('cSolved').textContent = '0 / ' + n;
+  };
+
   Game.prototype.start = function () {
+    this.syncStaticCounts();
     this.resize();
     var self = this;
     global.addEventListener('resize', function () { self.resize(); });

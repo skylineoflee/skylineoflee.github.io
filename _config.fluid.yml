@@ -247,7 +247,7 @@ custom_css:
   - /css/links-qr.css
 # Analysis of website visitors
 web_analytics:
-  enable: true
+  enable: false
 
   # 遵循访客浏览器"请勿追踪"的设置，如果开启则不统计其访问
   # Follow the "Do Not Track" setting of the visitor's browser
@@ -477,8 +477,7 @@ footer:
 
     # 统计数据来源，使用 leancloud, umami, openkounter 需要设置 `web_analytics` 中对应的参数；使用 busuanzi 不需要额外设置，但是有时不稳定，另外本地运行时 busuanzi 显示统计数据很大属于正常现象，部署后会正常
     # Data source. If use leancloud, umami, openkounter, you need to set the parameter in `web_analytics`
-    # Options: busuanzi | leancloud | umami | openkounter | custom
-    # custom: 纯本地 localStorage 自嗨计数（只有访客自己能看到自己的数字）
+    # Options: busuanzi | leancloud | umami | openkounter
     source: "busuanzi"
 
   # 国内大陆服务器的备案信息
@@ -657,7 +656,7 @@ home:
 
         # 抓娃娃机 · 点格成灯：娃娃机里全是点格成灯的正六面体，每个谜题都不同
         - title: 抓娃娃机 · 点格成灯
-          desc: 模拟现实娃娃机，抓取正六面体公仔；抓到哪个就玩哪个 —— 12 个公仔各带一套不同的 GF(2) 谜题，抓到手才算你的。
+          desc: 模拟现实娃娃机，抓取正六面体公仔；抓到哪个就玩哪个 —— 28 个公仔各带一套不同的 GF(2) 谜题，抓到手才算你的。
           link: /games/claw-machine/
           status: playable
           status_text: 本地可玩

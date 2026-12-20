@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path("E:/MY/skylineoflee.github.io")
+ROOT = Path(__file__).resolve().parent.parent
 TARGETS = [
     ROOT / "source" / "img",
     ROOT / "themes" / "fluid" / "source" / "img",

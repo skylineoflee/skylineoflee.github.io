@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 REM ============================================================
 REM  compile-css.bat - 编译自定义首页样式
 REM  源:   source/_styl/custom-home.styl

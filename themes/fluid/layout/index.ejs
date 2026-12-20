@@ -1,28 +1,25 @@
 <%
 // ========================================================================
-// 首页（WenXiBuddy 风格重构 v2 —— 排版对齐）
-// 风格：深色玻璃拟态 + 翡翠绿 + 双栏布局
+// 首页（双栏布局：左侧固定面板 + 右侧模块流）
+// 风格：深色玻璃拟态 + 翡翠绿
 //
 // 布局结构：
-//   ┌──────────────────────────┬─────────────────────┐
-//   │  home-main（模块内容流）  │  home-side（固定面板）│
-//   │                          │  名片/统计/最新/标签  │
-//   └──────────────────────────┴─────────────────────┘
+//   ┌─────────────────────┬──────────────────────────┐
+//   │  home-side（固定面板）│  home-main（模块内容流）  │
+//   │  名片（含统计）/ 标签 │                          │
+//   └─────────────────────┴──────────────────────────┘
 // ========================================================================
 
 page.banner_img = ''
 page.banner_img_height = 0
 
-// 全站数据（用于 hero 扇形 + 侧栏）
-var allPosts = site.posts.sort('date', -1).toArray();
-var recentPosts = allPosts.slice(0, 5);
-var fanPosts = allPosts.slice(0, 3);
+// 全站数据（用于侧栏统计 / 标签云）
 var postCount = site.posts.length;
 var tagCount = site.tags.length;
 var catCount = site.categories.length;
 
-// 标签云（按文章数排序取前 12）
-var tagList = site.tags.sort('length', -1).limit(12).toArray();
+// 标签云（按文章数排序取前 8）
+var tagList = site.tags.sort('length', -1).limit(8).toArray();
 %>
 
 <script>document.body.classList.add('home-page');</script>
@@ -31,7 +28,7 @@ var tagList = site.tags.sort('length', -1).limit(12).toArray();
 
 
 <!-- =========================================================== -->
-<!-- 双栏布局：主内容流 + 右侧固定面板                              -->
+<!-- 双栏布局：左侧固定面板 + 右侧主内容流（DOM 先后由 CSS order 控制） -->
 <!-- =========================================================== -->
 <div class="home-layout">
 
@@ -71,7 +68,7 @@ var tagList = site.tags.sort('length', -1).limit(12).toArray();
                 if (post.categories && post.categories.length && post.categories[0] && post.categories[0].name) {
                   catName = post.categories[0].name;
                 }
-                var showTags = (post.tags || []).slice(0, 3);
+                var showTags = (post.tags || []).slice(0, 2);
                 var moreTagCount = (post.tags || []).length - showTags.length;
                 var pdate = post.date ? post.date.format('YYYY-MM-DD') : '';
                 var pcat = catName || 'POST';
@@ -88,7 +85,6 @@ var tagList = site.tags.sort('length', -1).limit(12).toArray();
                     </p>
                     <div class="tile-meta">
                       <% if (pdate) { %><span class="tile-date"><i class="iconfont icon-calendar"></i><%= pdate %></span><% } %>
-                      <% if (post.comments) { %><span class="dot">·</span><span><i class="iconfont icon-comment"></i>评论</span><% } %>
                     </div>
                     <% if (showTags.length) { %>
                       <div class="tile-tags">
@@ -183,10 +179,10 @@ var tagList = site.tags.sort('length', -1).limit(12).toArray();
     <% }) %>
   </div>
 
-  <!-- ==================== 右侧固定面板 ==================== -->
+  <!-- ==================== 左侧固定面板 ==================== -->
   <aside class="home-side">
 
-    <!-- 名片卡 -->
+    <!-- 名片卡（含站点数据统计） -->
     <div class="side-card side-card-profile">
       <div class="side-profile-top">
         <img src="<%= url_for(theme.about.avatar) %>" class="side-avatar" alt="<%= theme.about.name %>">
@@ -202,12 +198,7 @@ var tagList = site.tags.sort('length', -1).limit(12).toArray();
           <% }) %>
         </div>
       <% } %>
-    </div>
-
-    <!-- 数据统计卡 -->
-    <div class="side-card side-card-stats">
-      <div class="side-card-title">数据统计</div>
-      <div class="side-stats">
+      <div class="side-stats side-profile-stats">
         <div class="side-stat">
           <span class="side-stat-num"><%= postCount %></span>
           <span class="side-stat-label">文章</span>
@@ -222,26 +213,6 @@ var tagList = site.tags.sort('length', -1).limit(12).toArray();
         </div>
       </div>
     </div>
-
-    <!-- 最新文章卡 -->
-    <% if (recentPosts.length) { %>
-      <div class="side-card side-card-recent">
-        <div class="side-card-title">最新文章</div>
-        <ul class="side-recent-list">
-          <% recentPosts.forEach(function(post, i){ %>
-            <li>
-              <a href="<%= url_for(post.path) %>" class="side-recent-item">
-                <span class="side-recent-index"><%= ('0' + (i + 1)).slice(-2) %></span>
-                <span class="side-recent-text">
-                  <span class="side-recent-title"><%= post.title %></span>
-                  <span class="side-recent-date"><%= post.date ? post.date.format('YYYY-MM-DD') : '' %></span>
-                </span>
-              </a>
-            </li>
-          <% }) %>
-        </ul>
-      </div>
-    <% } %>
 
     <!-- 标签云卡 -->
     <% if (tagList.length) { %>
