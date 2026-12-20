@@ -15,10 +15,13 @@
 └──────────────────────┴──────────────────────────────┘
 ```
 - `.home-layout`：`grid-template-columns: 320px minmax(0, 1fr)`，`gap: 32px`
-- 左侧栏 `.home-side`（`order: 1`）桌面端 `position: sticky; top: 84px`
+- DOM 顺序即显示顺序：`.home-side` 写在 `.home-main` 之前，**不使用 CSS `order`**
+  - 桌面端侧栏自然占左列；窄屏单列时自然落在正文上方（手机版个人信息在页面顶部）
+  - `npm run check:home`（已接入 `npm run build`）校验模板 DOM 顺序并禁止样式里用 `order` 反转
+- 侧栏 `.home-side` 桌面端 `position: sticky; top: 84px`
   - 精简为两张卡后高度约 450px；视口高度 ≤580px 时退化为静态定位，避免裁切内容
-- 右侧主区 `.home-main`（`order: 2`），`min-width: 0`
-- ≤1080px 单列：正文在前、侧栏移到主区下方（两张卡 2 列网格）；≤640px 侧栏单列
+- 主区 `.home-main`，`min-width: 0`
+- ≤1080px 单列：侧栏（名片 + 标签云，两张卡 2 列网格）在正文上方；≤640px 侧栏单列
 - 首页不渲染 banner：`themes/fluid/layout/_partials/header/banner.ejs` 中 `if (is_home()) return ''`，并由样式把 `.header-inner` 高度压为 0
 
 ## 2. 侧栏两张卡
@@ -35,7 +38,7 @@
 
 ## 4. 全站外观
 - 永久深色：导航栏的明暗切换按钮已移除，`themes/fluid/source/js/color-schema.js` 强制 `dark`
-- 背景：body 渐变 + 多层径向光晕 + 星点（`source/_styl/custom-home.styl` 顶部；已去掉无限背景动画，毛玻璃 blur 降为 8px）
+- 背景：纯静态深色渐变（`source/_styl/custom-home.styl` 顶部）；已移除全部 `backdrop-filter` 毛玻璃、固定定位的光晕/星点伪元素、无限动画与 `background-attachment: fixed`，卡片改为高不透明度深色渐变，滚动只做合成，避免卡顿
 - 文章页：≥992px 时隐藏左侧空列，正文（最大 788px）与右侧目录（252px，目录主体最大高度 `calc(100vh - 196px)`）作为一组在 1120px 容器内居中（左右各留 24px）；<992px 两列侧栏均隐藏，正文单栏
 - 返回顶部按钮：固定距视口右侧 24px（≤768px 为 16px），目录主体高度预留按钮位置，滚动时目录底边始终在按钮上方 ≥20px，不会叠压
 - 二维码浮层：`source/css/links-qr.css` + `source/js/links-qr.js`
@@ -52,6 +55,7 @@
 | `themes/fluid/source/js/color-schema.js` | 强制永久深色 |
 | `themes/fluid/layout/about.ejs` | 关于页图标二维码浮层 |
 | `source/css/links-qr.css` / `source/js/links-qr.js` | 二维码浮层样式与交互 |
+| `scripts-private/check-home-order.js` | 窄屏首页顺序守卫（`npm run check:home`，`npm run build` 前自动执行） |
 
 ## 6. 本地预览
 ```bash

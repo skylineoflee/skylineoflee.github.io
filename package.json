@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "hexo generate",
+    "build": "node scripts-private/check-home-order.js && hexo generate",
+    "check:home": "node scripts-private/check-home-order.js",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
     "server": "hexo server"

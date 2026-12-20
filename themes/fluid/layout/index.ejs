@@ -1,9 +1,10 @@
 <%
 // ========================================================================
 // 首页（双栏布局：左侧固定面板 + 右侧模块流）
-// 风格：深色玻璃拟态 + 翡翠绿
+// 风格：深色卡片质感 + 翡翠绿
 //
-// 布局结构：
+// 布局结构（DOM 顺序即显示顺序：.home-side 在 .home-main 之前，
+// 桌面占左列，窄屏 ≤1080px 自然落在正文上方 —— 不要再靠 CSS order 反转）：
 //   ┌─────────────────────┬──────────────────────────┐
 //   │  home-side（固定面板）│  home-main（模块内容流）  │
 //   │  名片（含统计）/ 标签 │                          │
@@ -28,9 +29,58 @@ var tagList = site.tags.sort('length', -1).limit(8).toArray();
 
 
 <!-- =========================================================== -->
-<!-- 双栏布局：左侧固定面板 + 右侧主内容流（DOM 先后由 CSS order 控制） -->
+<!-- 双栏布局：左侧固定面板 + 右侧主内容流（DOM 顺序即显示顺序：侧栏在前，窄屏自然位于正文上方） -->
 <!-- =========================================================== -->
 <div class="home-layout">
+
+  <!-- ==================== 左侧固定面板 ==================== -->
+  <aside class="home-side">
+
+    <!-- 名片卡（含站点数据统计） -->
+    <div class="side-card side-card-profile">
+      <div class="side-profile-top">
+        <img src="<%= url_for(theme.about.avatar) %>" class="side-avatar" alt="<%= theme.about.name %>">
+        <div class="side-profile-name">
+          <span class="side-name"><%= theme.about.name %></span>
+        </div>
+      </div>
+      <p class="side-intro"><%= theme.about.intro %></p>
+      <% if (theme.about.icons && theme.about.icons.length) { %>
+        <div class="side-social">
+          <% theme.about.icons.forEach(function(icon){ %>
+            <a href="<%= icon.link %>" rel="noopener"<% if (!icon.qr) { %> title="<%= icon.tip %>"<% } %>><i class="<%= icon.class %>"></i><% if (icon.qr) { %><span class="qr-float"><img src="<%= url_for(icon.qr) %>" alt="<%= icon.tip %>"><% if (icon.qr_text) { %><span class="qr-caption"><%= icon.qr_text %></span><% } %></span><% } %></a>
+          <% }) %>
+        </div>
+      <% } %>
+      <div class="side-stats side-profile-stats">
+        <div class="side-stat">
+          <span class="side-stat-num"><%= postCount %></span>
+          <span class="side-stat-label">文章</span>
+        </div>
+        <div class="side-stat">
+          <span class="side-stat-num"><%= catCount %></span>
+          <span class="side-stat-label">分类</span>
+        </div>
+        <div class="side-stat">
+          <span class="side-stat-num"><%= tagCount %></span>
+          <span class="side-stat-label">标签</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 标签云卡 -->
+    <% if (tagList.length) { %>
+      <div class="side-card side-card-tags">
+        <div class="side-card-title">标签云</div>
+        <div class="side-tag-cloud">
+          <% tagList.forEach(function(tag){ %>
+            <a href="<%= url_for(tag.path) %>" class="side-tag" data-count="<%= tag.length %>"><%= tag.name %></a>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+  </aside>
 
   <!-- ==================== 主内容区（模块流） ==================== -->
   <div class="home-main">
@@ -178,55 +228,6 @@ var tagList = site.tags.sort('length', -1).limit(8).toArray();
       </section>
     <% }) %>
   </div>
-
-  <!-- ==================== 左侧固定面板 ==================== -->
-  <aside class="home-side">
-
-    <!-- 名片卡（含站点数据统计） -->
-    <div class="side-card side-card-profile">
-      <div class="side-profile-top">
-        <img src="<%= url_for(theme.about.avatar) %>" class="side-avatar" alt="<%= theme.about.name %>">
-        <div class="side-profile-name">
-          <span class="side-name"><%= theme.about.name %></span>
-        </div>
-      </div>
-      <p class="side-intro"><%= theme.about.intro %></p>
-      <% if (theme.about.icons && theme.about.icons.length) { %>
-        <div class="side-social">
-          <% theme.about.icons.forEach(function(icon){ %>
-            <a href="<%= icon.link %>" rel="noopener"<% if (!icon.qr) { %> title="<%= icon.tip %>"<% } %>><i class="<%= icon.class %>"></i><% if (icon.qr) { %><span class="qr-float"><img src="<%= url_for(icon.qr) %>" alt="<%= icon.tip %>"><% if (icon.qr_text) { %><span class="qr-caption"><%= icon.qr_text %></span><% } %></span><% } %></a>
-          <% }) %>
-        </div>
-      <% } %>
-      <div class="side-stats side-profile-stats">
-        <div class="side-stat">
-          <span class="side-stat-num"><%= postCount %></span>
-          <span class="side-stat-label">文章</span>
-        </div>
-        <div class="side-stat">
-          <span class="side-stat-num"><%= catCount %></span>
-          <span class="side-stat-label">分类</span>
-        </div>
-        <div class="side-stat">
-          <span class="side-stat-num"><%= tagCount %></span>
-          <span class="side-stat-label">标签</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 标签云卡 -->
-    <% if (tagList.length) { %>
-      <div class="side-card side-card-tags">
-        <div class="side-card-title">标签云</div>
-        <div class="side-tag-cloud">
-          <% tagList.forEach(function(tag){ %>
-            <a href="<%= url_for(tag.path) %>" class="side-tag" data-count="<%= tag.length %>"><%= tag.name %></a>
-          <% }) %>
-        </div>
-      </div>
-    <% } %>
-
-  </aside>
 </div>
 
 <!-- ============================ 全局悬浮提示增强 ============================ -->

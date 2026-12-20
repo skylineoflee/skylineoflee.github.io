@@ -3,7 +3,7 @@
  * 约定：
  *   - 带 href="#qrcode-*" 的链接 或 .qr-trigger → 点击不跳转（links-qr.js 拦截）
  *   - 内部 .qr-float 元素悬停显示二维码；hover 时 JS 给宿主容器加 .qr-lift，
- *     解除 backdrop-filter/transform 造成的堆叠上下文，使浮层 z-index 能越过页脚
+ *     解除 transform 造成的堆叠上下文（并兜底清除 backdrop-filter），使浮层 z-index 能越过页脚
  * 注意：浮层外观/尺寸选择器只挂在 .qr-float 本身（不依赖祖先），保持稳健
  * ========================================================================== */
 

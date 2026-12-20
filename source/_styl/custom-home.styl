@@ -1,6 +1,7 @@
 // ============================================================================
-// 首页模块化样式（深色玻璃拟态 + 翡翠绿）
-// 风格：深色玻璃拟态 + 翡翠绿主色调 + 双栏布局（左侧固定面板 + 右侧模块流）
+// 首页模块化样式（深色卡片质感 + 翡翠绿）
+// 风格：深色卡片 + 翡翠绿主色调 + 双栏布局（左侧固定面板 + 右侧模块流）
+// 性能：不使用 backdrop-filter / 固定背景层 / 无限动画，滚动只做合成，不触发整屏重采样
 // ============================================================================
 
 // --- 调色板（WenXiBuddy 风格）---
@@ -8,7 +9,7 @@ $bg-base        = #0A0A0B       // 主背景（近黑深灰）
 $bg-base-1      = #0A0A0B       // 主背景起点
 $bg-base-2      = #14141A       // 主背景终点（暖深灰）
 $bg-panel       = rgba(28, 30, 33, 0.6)   // 面板底色（暖灰玻璃，半透明）
-$bg-glass       = rgba(20, 21, 26, 0.55) // 玻璃卡片底色（统一）
+$bg-glass       = rgba(20, 21, 26, 0.88) // 卡片底色（统一，无毛玻璃）
 $bg-panel-hover = rgba(30, 30, 34, 0.75)  // 面板悬浮
 $border         = rgba(255, 255, 255, 0.08)  // 默认边框
 $border-hover   = rgba(255, 255, 255, 0.35)   // 悬浮边框（绿）
@@ -22,21 +23,15 @@ $text-dim       = #8A8A92       // 次级文字
 $mono-font      = 'JetBrains Mono', 'Fira Code', 'Consolas', monospace
 
 // ============================================================================
-// ============================================================================
-// 全站艺术级氛围背景系统（Art-Grade Ambient Background）
-// 覆盖：body 渐变底色 + 多层 radial-gradient 极光 + 细密星点
-// 范围：所有页面（首页/文章页/归档/标签/分类/友链/关于/404）
-// 设计：7 个角落径向光晕（翡翠绿/冷蓝紫/琥珀橙/品红紫/青绿/冷青/暖紫）
-//       + 1 层细微 noise（细密星点），全部 fixed 不滚动
+// 全站背景：纯静态深色渐变（无固定层 / 无动画 / 无毛玻璃）
+// 性能说明：已移除 body::before 光晕与 body::after 星点两层 fixed 伪元素、
+//           背景无限动画、以及 html / body 的 background-attachment: fixed。
+//           滚动时不再整屏重采样或重绘，所有页面只做低成本的合成滚动。
 // ============================================================================
 
-// 注：原 aurora-breathe / starfield-drift 背景无限动画已移除（叠加毛玻璃时拖慢滚动）
-
-// --- 3) 全局 body：深色渐变底色 + 固定背景（用 html 元素承担，body 自然延伸）---
 html
   background-color $bg-base-1 !important
   background-image linear-gradient(180deg, $bg-base-1 0%, $bg-base-2 100%) !important
-  background-attachment fixed !important // 背景固定不随滚动，避免滚动时底色跟着跑
 
 body
   background-color transparent !important
@@ -45,43 +40,6 @@ body
   position static !important
   min-height 100vh !important
   // body 高度由内容自然撑开
-
-  // 静态氛围层：与卡片磨砂风格统一的中性光晕（不做动画，避免毛玻璃持续重新采样）
-  &::before
-    content ''
-    position fixed
-    inset 0
-    pointer-events none
-    z-index 0
-    background:
-      radial-gradient(ellipse 600px 400px at 20% -5%, rgba(34, 197, 94, 0.06), transparent 70%),
-      radial-gradient(ellipse 700px 450px at 90% 100%, rgba(255, 255, 255, 0.025), transparent 70%)
-
-  // 第二层氛围：细密星点（subtle noise）
-  &::after
-    content ''
-    position fixed
-    inset 0
-    pointer-events none
-    z-index 0
-    opacity 0.4
-    background:
-      radial-gradient(circle 1px at 12% 18%, rgba(255,255,255,0.5), transparent 60%),
-      radial-gradient(circle 1px at 28% 35%, rgba(255,255,255,0.35), transparent 60%),
-      radial-gradient(circle 1px at 45% 12%, rgba(255,255,255,0.45), transparent 60%),
-      radial-gradient(circle 1px at 65% 28%, rgba(255,255,255,0.30), transparent 60%),
-      radial-gradient(circle 1px at 82% 16%, rgba(255,255,255,0.50), transparent 60%),
-      radial-gradient(circle 1px at 92% 42%, rgba(255,255,255,0.35), transparent 60%),
-      radial-gradient(circle 1px at 18% 62%, rgba(255,255,255,0.40), transparent 60%),
-      radial-gradient(circle 1px at 35% 78%, rgba(255,255,255,0.30), transparent 60%),
-      radial-gradient(circle 1px at 58% 85%, rgba(255,255,255,0.45), transparent 60%),
-      radial-gradient(circle 1px at 75% 72%, rgba(255,255,255,0.35), transparent 60%),
-      radial-gradient(circle 1px at 88% 88%, rgba(255,255,255,0.40), transparent 60%),
-      radial-gradient(circle 1px at 8% 92%, rgba(255,255,255,0.30), transparent 60%),
-      radial-gradient(circle 1px at 50% 50%, rgba(255,255,255,0.25), transparent 60%),
-      radial-gradient(circle 1px at 70% 8%, rgba(255,255,255,0.40), transparent 60%),
-      radial-gradient(circle 1px at 22% 48%, rgba(255,255,255,0.30), transparent 60%)
-    background-repeat no-repeat
 
   > *:not(.bg-orbs):not(.modal):not(.modal-backdrop)
     position relative
@@ -148,7 +106,7 @@ body
   .container, .row, .col-lg-8
     background transparent !important
 
-// --- 4) post-content 文章正文：玻璃卡片（统一卡片风格）---
+// --- 4) post-content 文章正文：深色卡片（统一卡片风格，不用毛玻璃）---
 .post-content
   background $bg-glass !important
   background-color $bg-glass !important
@@ -156,8 +114,6 @@ body
   border-radius 24px !important
   padding 2.5rem 3rem !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(8px) saturate(120%) !important
-  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   position relative
   overflow hidden
 
@@ -196,13 +152,11 @@ body.modal-open > header
   z-index 1040 !important
 
 body.home-page
-  background $bg-base-1 linear-gradient(180deg, $bg-base-1 0%, $bg-base-2 100%) !important
-  background-attachment fixed !important // 背景固定不随滚动
   min-height 100vh
   position relative
   overflow-x hidden
 
-  // 装饰层：继承全局氛围（不覆盖 ::before，沿用 body 的全局光晕）
+  // 子元素建立层叠上下文；背景由 html 的静态渐变承担
   // 排除 .modal：保持 position fixed，避免滚动后搜索框不可用
   // 排除 .modal-backdrop：保持 Bootstrap 默认 fixed 遮罩（z-index 1040）
   > *:not(.bg-orbs):not(.modal):not(.modal-backdrop)
@@ -240,8 +194,6 @@ body.home-page
     will-change transform !important
     contain layout style paint !important
     background linear-gradient(180deg, #24272D 0%, #16181C 100%) !important
-    backdrop-filter blur(8px) saturate(120%) !important
-    -webkit-backdrop-filter blur(8px) saturate(120%) !important
     border-bottom 1px solid rgba(255, 255, 255, 0.06) !important
     box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important
     border-radius 0 0 20px 20px !important
@@ -250,8 +202,7 @@ body.home-page
     max-width 100% !important
 
   .navbar.scrolling-navbar.top-nav-collapse
-    background linear-gradient(180deg, rgba(36, 39, 45, 0.75) 0%, rgba(22, 24, 28, 0.85) 100%) !important
-    backdrop-filter blur(8px) saturate(120%) !important
+    background linear-gradient(180deg, #24272D 0%, #16181C 100%) !important
     box-shadow 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important
 
   // 搜索 modal 打开时，导航栏让位（保证 modal 输入框可点击）
@@ -277,24 +228,6 @@ body.home-page
   main
     background transparent !important
 
-// 背景光晕呼吸
-@keyframes bg-pulse
-  0%
-    opacity 1
-    transform scale(1)
-  100%
-    opacity 0.75
-    transform scale(1.04)
-
-// 漂浮光斑漂移
-@keyframes orb-drift
-  0%
-    transform translate(0, 0) scale(1)
-  50%
-    transform translate(-9vw, 14vh) scale(1.12)
-  100%
-    transform translate(-4vw, 7vh) scale(0.96)
-
 // ============================================================================
 // 双栏布局
 // ============================================================================
@@ -308,34 +241,28 @@ body.home-page
   @media (max-width 1080px)
     grid-template-columns 1fr
 
-// 主内容区
+// 主内容区（DOM 中位于 .home-side 之后：桌面占右列，窄屏自然排在侧栏下方）
 .home-main
   min-width 0
-  order 2
-
-  // 窄屏：正文优先，侧栏移到页面下方
-  @media (max-width 1080px)
-    order 1
 
 // 左侧固定面板（名片含统计 + 标签云）
+// DOM 顺序在 .home-main 之前：桌面占左列，窄屏 ≤1080px 自然落在正文上方。
+// 不要再用 CSS order 反转窄屏顺序（`npm run check:home` 会校验）。
 .home-side
   position sticky
   top 84px // 67px 固定导航栏 + 17px 间距，滚动时避免卡片钻到导航栏底下
-  order 1
   display flex
   flex-direction column
   gap 20px
   align-self start
 
-  // 侧栏精简为两张卡（约 450px 高），720px 高视口也能完整展示；
-  // 仅极矮视口放不下时退化为静态，避免裁切内容。
+  // 侧栏两张卡（约 450px 高），720px 高视口也能完整展示；仅极矮视口放不下时退化为静态
   @media (max-height 580px)
     position static
 
-  // ≤1080px：正文在前、侧栏在后；两张卡并排，≤640px 单列
+  // ≤1080px：侧栏在正文上方，两张卡并排；≤640px 单列
   @media (max-width 1080px)
     position static
-    order 2
     display grid
     grid-template-columns repeat(2, 1fr)
     align-items start
@@ -344,17 +271,15 @@ body.home-page
   @media (max-width 640px)
     grid-template-columns 1fr
 
-// 侧栏卡片（灰色磨砂玻璃）
+// 侧栏卡片（深灰实底渐变，不用 backdrop-filter）
 .side-card
-  background linear-gradient(180deg, rgba(42, 45, 50, 0.6) 0%, rgba(28, 30, 33, 0.65) 100%)
-  backdrop-filter blur(8px) saturate(120%)
-  -webkit-backdrop-filter blur(8px) saturate(120%)
+  background linear-gradient(180deg, rgba(38, 41, 46, 0.88) 0%, rgba(26, 28, 32, 0.92) 100%)
   border 1px solid rgba(255, 255, 255, 0.06)
   border-radius 16px
   padding 20px
   position relative
   overflow hidden
-  transition all 0.3s
+  transition border-color 0.25s ease
   box-shadow 0 4px 16px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08)
 
   &::before
@@ -671,11 +596,9 @@ body:not(:has(.post-content)) .about-avatar
   overflow hidden
   border-radius 24px
   border 1px solid rgba(255, 255, 255, 0.06)
-  background linear-gradient(180deg, rgba(36, 39, 45, 0.55) 0%, rgba(22, 24, 28, 0.72) 100%)
-  backdrop-filter blur(8px) saturate(120%)
-  -webkit-backdrop-filter blur(8px) saturate(120%)
+  background linear-gradient(180deg, rgba(30, 32, 37, 0.86) 0%, rgba(21, 23, 27, 0.92) 100%)
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1)
-  transition all 0.35s cubic-bezier(0.4, 0, 0.2, 1)
+  transition transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease
 
   // 顶部玻璃高光（厚 8px，向上衰减）
   &::before
@@ -970,7 +893,6 @@ body:not(:has(.post-content)) .about-avatar
     transition opacity 0.2s ease, transform 0.2s ease
     z-index 9999
     box-shadow 0 8px 24px rgba(0, 0, 0, 0.5)
-    backdrop-filter blur(8px)
 
 // ============================================================================
 // 文章页（深色玻璃风格）
@@ -1452,8 +1374,8 @@ footer
 // 风格：与首页 .tile 玻璃拟态卡片一致
 // ============================================================================
 
-// --- 导航栏：与 .tile 卡片同款磨砂玻璃质感，贴顶无缝隙 ---
-//       关键：isolation: isolate 创建独立渲染层，玻璃叠加不会被穿透
+// --- 导航栏：不透明深色渐变（不用毛玻璃），贴顶无缝隙 ---
+//       关键：独立合成层 + isolation，内容滚动时导航栏无需逐帧重采样
 // --- 导航栏：最高优先级，永远在最上层 ---
 .navbar, header.navbar
   top 0 !important
@@ -1468,8 +1390,6 @@ footer
   contain layout style paint !important
   isolation isolate !important
   background linear-gradient(180deg, #24272D 0%, #16181C 100%) !important
-  backdrop-filter blur(8px) saturate(120%) !important
-  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   border-bottom 1px solid rgba(255, 255, 255, 0.06) !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important
   border-radius 0 0 20px 20px !important
@@ -1479,7 +1399,6 @@ footer
 
   &.scrolling-navbar.top-nav-collapse
     background linear-gradient(180deg, #24272D 0%, #16181C 100%) !important
-    backdrop-filter blur(8px) saturate(120%) !important
     box-shadow 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important
 
 // --- 修复：搜索 modal 打开时，导航栏让位给 modal ---
@@ -1496,14 +1415,14 @@ body.modal-open header.navbar
 .list-group .list-group-item
   position relative
   overflow hidden
-  background linear-gradient(180deg, rgba(36, 39, 45, 0.5) 0%, rgba(22, 24, 28, 0.68) 100%) !important
+  background linear-gradient(180deg, rgba(30, 33, 38, 0.86) 0%, rgba(21, 23, 27, 0.92) 100%) !important
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 16px !important
   box-shadow 0 6px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
   color $text-main !important
   margin-bottom 12px !important
   padding 1rem 1.25rem !important
-  transition all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important
+  transition transform 0.2s ease, border-color 0.2s ease !important
 
   &::before
     content ''
@@ -1549,15 +1468,13 @@ body.modal-open header.navbar
 .tagcloud
   position relative
   overflow hidden
-  background linear-gradient(180deg, rgba(36, 39, 45, 0.5) 0%, rgba(22, 24, 28, 0.68) 100%) !important
+  background linear-gradient(180deg, rgba(30, 33, 38, 0.88) 0%, rgba(21, 23, 27, 0.92) 100%) !important
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 24px !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(8px) saturate(120%) !important
-  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   padding 3rem 2rem !important
   margin 1rem 0 2rem !important
-  transition all 0.3s ease !important
+  transition border-color 0.25s ease !important
 
   &::before
     content ''
@@ -1601,12 +1518,10 @@ body.modal-open header.navbar
 .category-list
   position relative
   overflow hidden
-  background linear-gradient(180deg, rgba(36, 39, 45, 0.5) 0%, rgba(22, 24, 28, 0.68) 100%) !important
+  background linear-gradient(180deg, rgba(30, 33, 38, 0.88) 0%, rgba(21, 23, 27, 0.92) 100%) !important
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 24px !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(8px) saturate(120%) !important
-  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   padding 2rem !important
   margin-bottom 1.5rem !important
 
@@ -1655,9 +1570,9 @@ body.modal-open header.navbar
   overflow hidden
   border-radius 16px !important
   border 1px solid rgba(255, 255, 255, 0.08) !important
-  background linear-gradient(180deg, rgba(36, 39, 45, 0.5) 0%, rgba(22, 24, 28, 0.68) 100%) !important
+  background linear-gradient(180deg, rgba(30, 33, 38, 0.86) 0%, rgba(21, 23, 27, 0.92) 100%) !important
   box-shadow 0 6px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  transition all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important
+  transition transform 0.2s ease, border-color 0.2s ease !important
   margin-bottom 10px !important
   padding 0.8rem 1.1rem !important
 
@@ -1692,11 +1607,9 @@ body.modal-open header.navbar
 // --- 5) 搜索模态框：磨砂玻璃风 ---
 .modal#modalSearch
   .modal-content
-    background rgba(24, 26, 31, 0.86) !important
+    background rgba(24, 26, 31, 0.96) !important
     border 1px solid rgba(255, 255, 255, 0.1) !important
     border-radius 20px !important
-    backdrop-filter blur(8px) saturate(120%) !important
-    -webkit-backdrop-filter blur(8px) saturate(120%) !important
     box-shadow 0 16px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important
     color $text-main !important
 
@@ -1773,13 +1686,11 @@ body.modal-open header.navbar
 .links > .card
   position relative
   overflow hidden
-  background linear-gradient(180deg, rgba(36, 39, 45, 0.55) 0%, rgba(22, 24, 28, 0.72) 100%) !important
+  background linear-gradient(180deg, rgba(30, 32, 37, 0.86) 0%, rgba(21, 23, 27, 0.92) 100%) !important
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 24px !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(8px) saturate(120%) !important
-  -webkit-backdrop-filter blur(8px) saturate(120%) !important
-  transition all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important
+  transition transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease !important
   // 百分比宽度 + margin，避免被 col-md-10 内部宽度不确定性影响
   // 必须覆盖 Fluid main.css 的 .links .card { min-width: 33% }
   box-sizing border-box !important
@@ -1874,9 +1785,7 @@ body.modal-open header.navbar
   overflow hidden
   border-radius 24px
   border 1px solid rgba(255, 255, 255, 0.06)
-  background linear-gradient(180deg, rgba(36, 39, 45, 0.55) 0%, rgba(22, 24, 28, 0.72) 100%)
-  backdrop-filter blur(8px) saturate(120%)
-  -webkit-backdrop-filter blur(8px) saturate(120%)
+  background linear-gradient(180deg, rgba(30, 32, 37, 0.86) 0%, rgba(21, 23, 27, 0.92) 100%)
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1)
   padding 3rem
 
@@ -1923,16 +1832,14 @@ body.modal-open header.navbar
   background transparent !important
   color $text-main !important
 
-// --- 6) 404 页：内容卡片玻璃化 ---
+// --- 6) 404 页：内容卡片 ---
 .nf-text
   position relative
   overflow hidden
-  background linear-gradient(180deg, rgba(36, 39, 45, 0.55) 0%, rgba(22, 24, 28, 0.72) 100%) !important
+  background linear-gradient(180deg, rgba(30, 32, 37, 0.86) 0%, rgba(21, 23, 27, 0.92) 100%) !important
   border 1px solid rgba(255, 255, 255, 0.06) !important
   border-radius 24px !important
   box-shadow 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important
-  backdrop-filter blur(8px) saturate(120%) !important
-  -webkit-backdrop-filter blur(8px) saturate(120%) !important
   padding 3rem 2rem !important
   margin 2rem auto !important
 
